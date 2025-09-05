@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportPerformance Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --light-gray: #f5f5f5;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: var(--secondary);
+            color: white;
+            padding: 1.5rem 1rem;
+            transition: var(--transition);
+            overflow-y: auto;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            margin-right: 0.75rem;
+            color: var(--primary);
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-item i {
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            object-fit: cover;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card {
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        .icon.blue { background: #e3f2fd; color: var(--primary); }
+        .icon.green { background: #e8f5e9; color: var(--success); }
+        .icon.orange { background: #fff3e0; color: var(--warning); }
+        .icon.red { background: #ffebee; color: var(--accent); }
+        
+        .stat-card .info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-card .info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Chart Section */
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        /* Recent Activities */
+        .activities {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .activity-list {
+            list-style: none;
+        }
+        
+        .activity-item {
+            display: flex;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-content h4 {
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+        
+        .activity-content p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .activity-time {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .dashboard-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 70%;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-bar {
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+            
+            .menu-toggle {
+                display: block;
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 1000;
+                background: var(--primary);
+                color: white;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: var(--shadow);
+            }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.5rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .badge-success {
+            background-color: #e8f5e9;
+            color: var(--success);
+        }
+        
+        .badge-warning {
+            background-color: #fff3e0;
+            color: var(--warning);
+        }
+        
+        .badge-primary {
+            background-color: #e3f2fd;
+            color: var(--primary);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-danger {
+            background: var(--accent);
+        }
+        
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--light-gray);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+        }
+        
+        .search-bar input {
+            border: none;
+            background: transparent;
+            padding: 0.5rem;
+            width: 100%;
+            outline: none;
+        }
+        
+        .search-bar i {
+            color: var(--gray);
+        }
+        
+        .menu-toggle {
+            display: none;
+        }
+        
+        .notification-panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: var(--transition);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        
+        .notification-panel.active {
+            right: 0;
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .notification-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .program-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: white;
+        }
+        
+        .program-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .client-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .client-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .client-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--success);
+        }
+        
+        .tab-nav {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+        
+        .tab-link {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-link.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Progress Tracking Styles */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        /* Messaging Styles */
+        .message-container {
+            display: flex;
+            height: 70vh;
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        
+        .conversation-list {
+            width: 300px;
+            border-right: 1px solid #eee;
+            overflow-y: auto;
+        }
+        
+        .conversation-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .conversation-item:hover, .conversation-item.active {
+            background: #f9f9f9;
+        }
+        
+        .message-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message-header {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .message-history {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+        
+        .message.sent {
+            margin-left: auto;
+        }
+        
+        .message-content {
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .message.sent .message-content {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .message-input {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .message-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+        
+        /* Scheduling Styles */
+        .calendar-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .calendar-day {
+            height: 100px;
+            border: 1px solid #eee;
+            padding: 0.5rem;
+            overflow-y: auto;
+        }
+        
+        .day-header {
+            text-align: center;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .calendar-event {
+            background: #e3f2fd;
+            padding: 0.25rem;
+            border-radius: 4px;
+            margin-bottom: 0.25rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        
+        /* Payments Styles */
+        .payment-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .payment-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        /* Kiosk Mode Styles */
+        .kiosk-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .kiosk-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--secondary);
+        }
+        
+        .kiosk-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .kiosk-option {
+            padding: 2rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .kiosk-option:hover {
+            background: #e3f2fd;
+            transform: translateY(-5px);
+        }
+        
+        .kiosk-option i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        /* Settings Styles */
+        .settings-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+        
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </div>
+    
+    <div class="overlay"></div>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <h1>SportPerformance Pro</h1>
+            </div>
+            
+            <div class="nav-item active" data-target="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-target="clients">
+                <i class="fas fa-users"></i>
+                <span>Clients</span>
+            </div>
+            <div class="nav-item" data-target="programs">
+                <i class="fas fa-dumbbell"></i>
+                <span>Programs</span>
+            </div>
+            <div class="nav-item" data-target="progress">
+                <i class="fas fa-chart-line"></i>
+                <span>Progress Tracking</span>
+            </div>
+            <div class="nav-item" data-target="messaging">
+                <i class="fas fa-comments"></i>
+                <span>Messaging</span>
+            </div>
+            <div class="nav-item" data-target="scheduling">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Scheduling</span>
+            </div>
+            <div class="nav-item" data-target="payments">
+                <i class="fas fa-credit-card"></i>
+                <span>Payments</span>
+            </div>
+            <div class="nav-item" data-target="kiosk">
+                <i class="fas fa-tablet-alt"></i>
+                <span>Kiosk Mode</span>
+            </div>
+            <div class="nav-item" data-target="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search clients, programs...">
+                </div>
+                
+                <div class="user-info">
+                    <div style="margin-right: 1rem; position: relative;">
+                        <i class="fas fa-bell notification-icon" style="color: var(--gray); font-size: 1.2rem; cursor: pointer;"></i>
+                        <span class="notification-count" style="position: absolute; top: -5px; right: -5px; background: var(--accent); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem;">3</span>
+                    </div>
+                    <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Coach">
+                    <div>
+                        <h4 style="margin-bottom: 0;">Coach Mike</h4>
+                        <p style="color: var(--gray); font-size: 0.9rem;">Strength Coach</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <!-- Dashboard Cards -->
+                <div class="dashboard-cards">
+                    <div class="card stat-card">
+                        <div class="icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="info">
+                            <h3>42</h3>
+                            <p>Active Clients</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <div class="icon green">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="info">
+                            <h3>28</h3>
+                            <p>Active Programs</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <div class="icon orange">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="info">
+                            <h3>89%</h3>
+                            <p>Attendance Rate</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card stat-card">
+                        <div class="icon red">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="info">
+                            <h3>$7,842</h3>
+                            <p>Monthly Revenue</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Chart -->
+                <div class="chart-container">
+                    <h2>Client Progress Overview</h2>
+                    <canvas id="progressChart" height="100"></canvas>
+                </div>
+                
+                <!-- Recent Activities -->
+                <div class="activities">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h2>Recent Activities</h2>
+                        <button class="btn">View All</button>
+                    </div>
+                    
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #e3f2fd; color: var(--primary);">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Sarah Johnson completed Leg Day program <span class="badge badge-success">Completed</span></h4>
+                                <p>Strength Program - 95% performance score</p>
+                            </div>
+                            <div class="activity-time">2 hours ago</div>
+                        </li>
+                        
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #fff3e0; color: var(--warning);">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>New session scheduled with Mark Williams <span class="badge badge-primary">Hybrid</span></h4>
+                                <p>Tomorrow at 3:00 PM - 60 mins</p>
+                            </div>
+                            <div class="activity-time">5 hours ago</div>
+                        </li>
+                        
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #e8f5e9; color: var(--success);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Alex Chen achieved new PR in Deadlift <span class="badge badge-warning">PR</span></h4>
+                                <p>185 kg - 12% improvement from last test</p>
+                            </div>
+                            <div class="activity-time">Yesterday</div>
+                        </li>
+                        
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #ffebee; color: var(--accent);">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>New client registered: Jennifer Lopez</h4>
+                                <p>Remote program - Soccer performance</p>
+                            </div>
+                            <div class="activity-time">2 days ago</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Clients Section -->
+            <div class="section" id="clients">
+                <h2>Client Management</h2>
+                <div class="tab-nav">
+                    <div class="tab-link active" data-tab="all-clients">All Clients</div>
+                    <div class="tab-link" data-tab="remote">Remote Clients</div>
+                    <div class="tab-link" data-tab="hybrid">Hybrid Clients</div>
+                    <div class="tab-link" data-tab="in-person">In-Person Clients</div>
+                </div>
+                
+                <div class="tab-content active" id="all-clients">
+                    <div class="client-grid">
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=female" alt="Client">
+                            <h3>Sarah Johnson</h3>
+                            <p>Basketball Athlete</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 85%"></div>
+                            </div>
+                            <p>Program Completion: 85%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Client">
+                            <h3>Mark Williams</h3>
+                            <p>Football Athlete</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 72%"></div>
+                            </div>
+                            <p>Program Completion: 72%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Client">
+                            <h3>Alex Chen</h3>
+                            <p>Weightlifter</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 93%"></div>
+                            </div>
+                            <p>Program Completion: 93%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=female" alt="Client">
+                            <h3>Jennifer Lopez</h3>
+                            <p>Soccer Player</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 45%"></div>
+                            </div>
+                            <p>Program Completion: 45%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="remote">
+                    <h3>Remote Clients</h3>
+                    <div class="client-grid">
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=female" alt="Client">
+                            <h3>Emma Thompson</h3>
+                            <p>Remote - Runner</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 65%"></div>
+                            </div>
+                            <p>Program Completion: 65%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Client">
+                            <h3>David Wilson</h3>
+                            <p>Remote - Cyclist</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 78%"></div>
+                            </div>
+                            <p>Program Completion: 78%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="hybrid">
+                    <h3>Hybrid Clients</h3>
+                    <div class="client-grid">
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=female" alt="Client">
+                            <h3>Sophia Rodriguez</h3>
+                            <p>Hybrid - Swimmer</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 92%"></div>
+                            </div>
+                            <p>Program Completion: 92%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Client">
+                            <h3>Michael Brown</h3>
+                            <p>Hybrid - Triathlete</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 87%"></div>
+                            </div>
+                            <p>Program Completion: 87%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="in-person">
+                    <h3>In-Person Clients</h3>
+                    <div class="client-grid">
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=male" alt="Client">
+                            <h3>James Taylor</h3>
+                            <p>In-Person - Powerlifter</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 95%"></div>
+                            </div>
+                            <p>Program Completion: 95%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                        
+                        <div class="client-card">
+                            <img src="https://xsgames.co/randomusers/avatar.php?g=female" alt="Client">
+                            <h3>Olivia Martinez</h3>
+                            <p>In-Person - Gymnast</p>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: 88%"></div>
+                            </div>
+                            <p>Program Completion: 88%</p>
+                            <button class="btn">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Programs Section -->
+            <div class="section" id="programs">
+                <h2>Training Programs</h2>
+                
+                <div class="program-card">
+                    <div class="program-header">
+                        <h3>Strength Training Program</h3>
+                        <span class="badge badge-primary">Active</span>
+                    </div>
+                    <p>12-week program focused on building maximal strength for power athletes</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 75%"></div>
+                    </div>
+                    <p>15 of 20 clients completed</p>
+                    <button class="btn">View Program</button>
+                </div>
+                
+                <div class="program-card">
+                    <div class="program-header">
+                        <h3>Hypertrophy Program</h3>
+                        <span class="badge badge-success">Completed</span>
+                    </div>
+                    <p>8-week muscle building program with focus on volume and nutrition</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 100%"></div>
+                    </div>
+                    <p>12 of 12 clients completed</p>
+                    <button class="btn">View Program</button>
+                </div>
+                
+                <div class="program-card">
+                    <div class="program-header">
+                        <h3>Speed & Agility</h3>
+                        <span class="badge badge-warning">Draft</span>
+                    </div>
+                    <p>6-week program designed to improve acceleration and change of direction</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 30%"></div>
+                    </div>
+                    <p>3 of 10 clients started</p>
+                    <button class="btn">Edit Program</button>
+                </div>
+            </div>
+            
+            <!-- Progress Tracking Section -->
+            <div class="section" id="progress">
+                <h2>Progress Tracking</h2>
+                
+                <div class="tab-nav">
+                    <div class="tab-link active" data-tab="metrics">Performance Metrics</div>
+                    <div class="tab-link" data-tab="tests">Fitness Tests</div>
+                    <div class="tab-link" data-tab="goals">Goal Tracking</div>
+                </div>
+                
+                <div class="tab-content active" id="metrics">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <h3>Strength Progress</h3>
+                            <canvas id="strengthChart" height="200"></canvas>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <h3>Endurance Progress</h3>
+                            <canvas id="enduranceChart" height="200"></canvas>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <h3>Mobility Progress</h3>
+                            <canvas id="mobilityChart" height="200"></canvas>
+                        </div>
+                        
+                        <div class="metric-card">
+                            <h3>Body Composition</h3>
+                            <canvas id="bodyCompChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tests">
+                    <h3>Fitness Test Results</h3>
+                    
+                    <div class="card">
+                        <h4>Vertical Jump Test</h4>
+                        <p>Average improvement: 15% across all athletes</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 65%"></div>
+                        </div>
+                        <p>65% of clients met their target</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>1RM Bench Press</h4>
+                        <p>Average improvement: 12% across all athletes</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 72%"></div>
+                        </div>
+                        <p>72% of clients met their target</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>40-yard Dash</h4>
+                        <p>Average improvement: 8% across all athletes</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 58%"></div>
+                        </div>
+                        <p>58% of clients met their target</p>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="goals">
+                    <h3>Goal Achievement</h3>
+                    
+                    <div class="card">
+                        <h4>Strength Goals</h4>
+                        <p>82% of clients are on track to meet their strength goals</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 82%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Endurance Goals</h4>
+                        <p>75% of clients are on track to meet their endurance goals</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h4>Body Composition Goals</h4>
+                        <p>68% of clients are on track to meet their body composition goals</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 68%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Messaging Section -->
+            <div class="section" id="messaging">
+                <h2>Messaging Center</h2>
+                
+                <div class="message-container">
+                    <div class="conversation-list">
+                        <div class="conversation-item active">
+                            <h4>Sarah Johnson</h4>
+                            <p>Basketball Athlete</p>
+                        </div>
+                        
+                        <div class="conversation-item">
+                            <h4>Mark Williams</h4>
+                            <p>Football Athlete</p>
+                        </div>
+                        
+                        <div class="conversation-item">
+                            <h4>Alex Chen</h4>
+                            <p>Weightlifter</p>
+                        </div>
+                        
+                        <div class="conversation-item">
+                            <h4>Jennifer Lopez</h4>
+                            <p>Soccer Player</p>
+                        </div>
+                        
+                        <div class="conversation-item">
+                            <h4>Team Warriors</h4>
+                            <p>Group Conversation</p>
+                        </div>
+                    </div>
+                    
+                    <div class="message-area">
+                        <div class="message-header">
+                            <h3>Sarah Johnson</h3>
+                            <p>Basketball Athlete - Last online: 2 hours ago</p>
+                        </div>
+                        
+                        <div class="message-history">
+                            <div class="message received">
+                                <div class="message-content">
+                                    <p>Hey Coach, I wanted to check in about my form on squats. I've been feeling some discomfort in my lower back.</p>
+                                    <span class="activity-time">10:30 AM</span>
+                                </div>
+                            </div>
+                            
+                            <div class="message sent">
+                                <div class="message-content">
+                                    <p>Hi Sarah, thanks for reaching out. Let's schedule a form check session. In the meantime, can you send me a video of your last squat session?</p>
+                                    <span class="activity-time">10:45 AM</span>
+                                </div>
+                            </div>
+                            
+                            <div class="message received">
+                                <div class="message-content">
+                                    <p>Sure, I'll send it over. Also, I wanted to ask about increasing my protein intake. What would you recommend?</p>
+                                    <span class="activity-time">11:02 AM</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="message-input">
+                            <input type="text" placeholder="Type your message...">
+                            <button class="btn"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Scheduling Section -->
+            <div class="section" id="scheduling">
+                <h2>Scheduling</h2>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h3>September 2023</h3>
+                        <div>
+                            <button class="btn btn-sm"><i class="fas fa-chevron-left"></i></button>
+                            <button class="btn btn-sm">Today</button>
+                            <button class="btn btn-sm"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <div class="day-header">Sun</div>
+                        <div class="day-header">Mon</div>
+                        <div class="day-header">Tue</div>
+                        <div class="day-header">Wed</div>
+                        <div class="day-header">Thu</div>
+                        <div class="day-header">Fri</div>
+                        <div class="day-header">Sat</div>
+                        
+                        <!-- Empty days -->
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        
+                        <!-- Week 1 -->
+                        <div class="calendar-day">
+                            <div class="day-header">1</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">2</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">3</div>
+                            <div class="calendar-event" style="background: #e3f2fd;">Sarah J. - 9:00 AM</div>
+                            <div class="calendar-event" style="background: #e8f5e9;">Team Session - 4:00 PM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">4</div>
+                            <div class="calendar-event" style="background: #fff3e0;">Mark W. - 10:30 AM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">5</div>
+                            <div class="calendar-event" style="background: #ffebee;">Alex C. - 11:00 AM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">6</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">7</div>
+                            <div class="calendar-event" style="background: #f3e5f5;">Jennifer L. - 2:00 PM</div>
+                        </div>
+                        
+                        <!-- Week 2 -->
+                        <div class="calendar-day">
+                            <div class="day-header">8</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">9</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">10</div>
+                            <div class="calendar-event" style="background: #e3f2fd;">Sarah J. - 9:00 AM</div>
+                            <div class="calendar-event" style="background: #e8f5e9;">Team Session - 4:00 PM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">11</div>
+                            <div class="calendar-event" style="background: #fff3e0;">Mark W. - 10:30 AM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">12</div>
+                            <div class="calendar-event" style="background: #ffebee;">Alex C. - 11:00 AM</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">13</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="day-header">14</div>
+                            <div class="calendar-event" style="background: #f3e5f5;">Jennifer L. - 2:00 PM</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Upcoming Sessions</h3>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #e3f2fd; color: var(--primary);">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Sarah Johnson - Strength Training</h4>
+                                <p>Tomorrow at 9:00 AM - 60 mins</p>
+                            </div>
+                            <button class="btn btn-sm">Details</button>
+                        </li>
+                        
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #fff3e0; color: var(--warning);">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Mark Williams - Agility Drills</h4>
+                                <p>Tomorrow at 10:30 AM - 45 mins</p>
+                            </div>
+                            <button class="btn btn-sm">Details</button>
+                        </li>
+                        
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #e8f5e9; color: var(--success);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Team Warriors - Group Session</h4>
+                                <p>Tomorrow at 4:00 PM - 90 mins</p>
+                            </div>
+                            <button class="btn btn-sm">Details</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Payments Section -->
+            <div class="section" id="payments">
+                <h2>Payments & Billing</h2>
+                
+                <div class="tab-nav">
+                    <div class="tab-link active" data-tab="overview">Overview</div>
+                    <div class="tab-link" data-tab="invoices">Invoices</div>
+                    <div class="tab-link" data-tab="subscriptions">Subscriptions</div>
+                </div>
+                
+                <div class="tab-content active" id="overview">
+                    <div class="dashboard-cards">
+                        <div class="card stat-card">
+                            <div class="icon blue">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="info">
+                                <h3>$7,842</h3>
+                                <p>Monthly Revenue</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card stat-card">
+                            <div class="icon green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="info">
+                                <h3>92%</h3>
+                                <p>Collection Rate</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card stat-card">
+                            <div class="icon orange">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="info">
+                                <h3>8</h3>
+                                <p>Pending Payments</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <h3>Revenue Trends</h3>
+                        <canvas id="revenueChart" height="100"></canvas>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Recent Transactions</h3>
+                        <ul class="activity-list">
+                            <li class="activity-item">
+                                <div class="activity-icon" style="background: #e8f5e9; color: var(--success);">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>Sarah Johnson - Monthly Subscription</h4>
+                                    <p>Payment received - $199.00</p>
+                                </div>
+                                <div class="activity-time">Today</div>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-icon" style="background: #e8f5e9; color: var(--success);">
+                                    <i class="fas fa-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>Mark Williams - Personal Training</h4>
+                                    <p>Payment received - $150.00</p>
+                                </div>
+                                <div class="activity-time">Yesterday</div>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-icon" style="background: #ffebee; color: var(--accent);">
+                                    <i class="fas fa-exclamation"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h4>Alex Chen - Monthly Subscription</h4>
+                                    <p>Payment failed - $199.00</p>
+                                </div>
+                                <div class="activity-time">2 days ago</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="invoices">
+                    <h3>Invoice Management</h3>
+                    
+                    <div class="card">
+                        <div class="program-header">
+                            <h3>Pending Invoices</h3>
+                            <button class="btn btn-sm">Create New</button>
+                        </div>
+                        
+                        <ul class="activity-list">
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>INV-00124 - Jennifer Lopez</h4>
+                                    <p>Monthly Subscription - $199.00 - Due Sep 15, 2023</p>
+                                </div>
+                                <button class="btn btn-sm">Send Reminder</button>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>INV-00123 - Michael Brown</h4>
+                                    <p>Hybrid Program - $249.00 - Due Sep 10, 2023</p>
+                                </div>
+                                <button class="btn btn-sm btn-danger">Overdue</button>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="program-header">
+                            <h3>Recent Invoices</h3>
+                        </div>
+                        
+                        <ul class="activity-list">
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>INV-00122 - Emma Thompson</h4>
+                                    <p>Remote Program - $149.00 - Paid Sep 5, 2023</p>
+                                </div>
+                                <button class="btn btn-sm btn-success">Paid</button>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>INV-00121 - David Wilson</h4>
+                                    <p>Remote Program - $149.00 - Paid Sep 5, 2023</p>
+                                </div>
+                                <button class="btn btn-sm btn-success">Paid</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="subscriptions">
+                    <h3>Subscription Management</h3>
+                    
+                    <div class="card">
+                        <div class="program-header">
+                            <h3>Active Subscriptions</h3>
+                        </div>
+                        
+                        <ul class="activity-list">
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>Sarah Johnson - Premium Plan</h4>
+                                    <p>$199/month - Next billing: Oct 3, 2023</p>
+                                </div>
+                                <button class="btn btn-sm">Manage</button>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>Mark Williams - Standard Plan</h4>
+                                    <p>$149/month - Next billing: Oct 5, 2023</p>
+                                </div>
+                                <button class="btn btn-sm">Manage</button>
+                            </li>
+                            
+                            <li class="activity-item">
+                                <div class="activity-content">
+                                    <h4>Sophia Rodriguez - Hybrid Plan</h4>
+                                    <p>$249/month - Next billing: Oct 7, 2023</p>
+                                </div>
+                                <button class="btn btn-sm">Manage</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Kiosk Mode Section -->
+            <div class="section" id="kiosk">
+                <h2>Kiosk Mode</h2>
+                
+                <div class="kiosk-container">
+                    <h1 class="kiosk-title">SportPerformance Pro</h1>
+                    
+                    <div class="kiosk-options">
+                        <div class="kiosk-option">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <h3>Check In</h3>
+                        </div>
+                        
+                        <div class="kiosk-option">
+                            <i class="fas fa-clipboard-check"></i>
+                            <h3>Wellness Check</h3>
+                        </div>
+                        
+                        <div class="kiosk-option">
+                            <i class="fas fa-weight"></i>
+                            <h3>Log Weight</h3>
+                        </div>
+                        
+                        <div class="kiosk-option">
+                            <i class="fas fa-dumbbell"></i>
+                            <h3>View Program</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Enter Your Client ID</label>
+                        <input type="text" class="form-control" placeholder="Client ID">
+                    </div>
+                    
+                    <button class="btn" style="width: 100%;">Continue</button>
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div class="section" id="settings">
+                <h2>Settings</h2>
+                
+                <div class="settings-card">
+                    <h3>Account Settings</h3>
+                    
+                    <div class="settings-group">
+                        <div class="settings-item">
+                            <div>
+                                <h4>Profile Information</h4>
+                                <p>Update your personal details and contact information</p>
+                            </div>
+                            <button class="btn btn-sm">Edit</button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>Change Password</h4>
+                                <p>Update your login password</p>
+                            </div>
+                            <button class="btn btn-sm">Change</button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>Two-Factor Authentication</h4>
+                                <p>Add an extra layer of security to your account</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Notification Settings</h3>
+                    
+                    <div class="settings-group">
+                        <div class="settings-item">
+                            <div>
+                                <h4>Email Notifications</h4>
+                                <p>Receive important updates via email</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>SMS Notifications</h4>
+                                <p>Receive text message alerts</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>Push Notifications</h4>
+                                <p>Receive browser push notifications</p>
+                            </div>
+                            <div class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-card">
+                    <h3>Business Settings</h3>
+                    
+                    <div class="settings-group">
+                        <div class="settings-item">
+                            <div>
+                                <h4>Payment Methods</h4>
+                                <p>Manage your accepted payment methods</p>
+                            </div>
+                            <button class="btn btn-sm">Configure</button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>Tax Settings</h4>
+                                <p>Set up tax rates for your business</p>
+                            </div>
+                            <button class="btn btn-sm">Configure</button>
+                        </div>
+                        
+                        <div class="settings-item">
+                            <div>
+                                <h4>Team Members</h4>
+                                <p>Manage staff accounts and permissions</p>
+                            </div>
+                            <button class="btn btn-sm">Manage</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Panel -->
+    <div class="notification-panel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <i class="fas fa-times close-notifications"></i>
+        </div>
+        
+        <div class="notification-item">
+            <h4>New message from Sarah Johnson</h4>
+            <p>Hey coach, I wanted to ask about my form on squats...</p>
+            <span class="activity-time">10 minutes ago</span>
+        </div>
+        
+        <div class="notification-item">
+            <h4>Payment received from Mark Williams</h4>
+            <p>Monthly subscription payment processed successfully</p>
+            <span class="activity-time">2 hours ago</span>
+        </div>
+        
+        <div class="notification-item">
+            <h4>Program completed by Alex Chen</h4>
+            <p>Strength Program has been marked as completed</p>
+            <span class="activity-time">5 hours ago</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dashboard progress chart
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            const progressChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Strength Score',
+                        data: [65, 70, 76, 80, 85, 87, 90],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }, {
+                        label: 'Mobility Score',
+                        data: [60, 65, 70, 75, 78, 82, 85],
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Average Client Performance Metrics'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 50,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            // Progress tracking charts
+            const strengthCtx = document.getElementById('strengthChart').getContext('2d');
+            const strengthChart = new Chart(strengthCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Back Squat', 'Bench Press', 'Deadlift', 'Overhead Press'],
+                    datasets: [{
+                        label: 'Current 1RM (lbs)',
+                        data: [285, 225, 335, 145],
+                        backgroundColor: '#3498db'
+                    }, {
+                        label: 'Previous 1RM (lbs)',
+                        data: [255, 205, 315, 135],
+                        backgroundColor: '#2c3e50'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Strength Metrics Comparison'
+                        }
+                    }
+                }
+            });
+            
+            const enduranceCtx = document.getElementById('enduranceChart').getContext('2d');
+            const enduranceChart = new Chart(enduranceCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                    datasets: [{
+                        label: '5k Time (minutes)',
+                        data: [28, 26.5, 25, 24, 23.5, 22.5],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Endurance Progress'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            reverse: true,
+                            title: {
+                                display: true,
+                                text: 'Time (minutes)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const mobilityCtx = document.getElementById('mobilityChart').getContext('2d');
+            const mobilityChart = new Chart(mobilityCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Shoulder Flexion', 'Hip Flexion', 'Ankle Dorsiflexion', 'Thoracic Rotation', 'Hamstring Flexibility'],
+                    datasets: [{
+                        label: 'Current Mobility',
+                        data: [85, 75, 65, 80, 70],
+                        backgroundColor: 'rgba(243, 156, 18, 0.2)',
+                        borderColor: 'rgba(243, 156, 18, 1)',
+                        pointBackgroundColor: 'rgba(243, 156, 18, 1)'
+                    }, {
+                        label: 'Previous Mobility',
+                        data: [70, 65, 50, 65, 60],
+                        backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                        borderColor: 'rgba(46, 204, 113, 1)',
+                        pointBackgroundColor: 'rgba(46, 204, 113, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Mobility Assessment'
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+            
+            const bodyCompCtx = document.getElementById('bodyCompChart').getContext('2d');
+            const bodyCompChart = new Chart(bodyCompCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Muscle Mass', 'Body Fat', 'Other'],
+                    datasets: [{
+                        data: [45, 18, 37],
+                        backgroundColor: [
+                            '#3498db',
+                            '#e74c3c',
+                            '#ecf0f1'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Body Composition'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Revenue chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: [5120, 5340, 5980, 6420, 7100, 7450, 7842],
+                        backgroundColor: '#2ecc71'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Monthly Revenue'
+                        }
+                    }
+                }
+            });
+            
+            // Navigation functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.section');
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    
+                    // Update active nav item
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === target) {
+                            section.classList.add('active');
+                        }
+                    });
+                    
+                    // Close sidebar on mobile
+                    if (window.innerWidth <= 768) {
+                        document.querySelector('.sidebar').classList.remove('active');
+                        document.querySelector('.overlay').classList.remove('active');
+                    }
+                });
+            });
+            
+            // Notification functionality
+            const notificationIcon = document.querySelector('.notification-icon');
+            const closeNotifications = document.querySelector('.close-notifications');
+            const notificationPanel = document.querySelector('.notification-panel');
+            const overlay = document.querySelector('.overlay');
+            
+            notificationIcon.addEventListener('click', function() {
+                notificationPanel.classList.add('active');
+                overlay.classList.add('active');
+            });
+            
+            closeNotifications.addEventListener('click', function() {
+                notificationPanel.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            
+            overlay.addEventListener('click', function() {
+                notificationPanel.classList.remove('active');
+                this.classList.remove('active');
+                
+                if (window.innerWidth <= 768) {
+                    document.querySelector('.sidebar').classList.remove('active');
+                }
+            });
+            
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle');
+            
+            menuToggle.addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+            
+            // Tab functionality
+            const tabLinks = document.querySelectorAll('.tab-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    const tabNav = this.closest('.tab-nav');
+                    tabNav.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabContainer = this.closest('.section');
+                    tabContainer.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Conversation items
+            const conversationItems = document.querySelectorAll('.conversation-item');
+            conversationItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    conversationItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Message sending
+            const messageInput = document.querySelector('.message-input input');
+            const messageSendBtn = document.querySelector('.message-input .btn');
+            
+            messageSendBtn.addEventListener('click', function() {
+                if (messageInput.value.trim() !== '') {
+                    const messageHistory = document.querySelector('.message-history');
+                    const newMessage = document.createElement('div');
+                    newMessage.className = 'message sent';
+                    newMessage.innerHTML = `
+                        <div class="message-content">
+                            <p>${messageInput.value}</p>
+                            <span class="activity-time">Just now</span>
+                        </div>
+                    `;
+                    messageHistory.appendChild(newMessage);
+                    messageInput.value = '';
+                    messageHistory.scrollTop = messageHistory.scrollHeight;
+                }
+            });
+            
+            // Simulate loading of other sections
+            const viewProfileButtons = document.querySelectorAll('.client-card .btn');
+            viewProfileButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Client profile view would open here in the full application.');
+                });
+            });
+            
+            const programButtons = document.querySelectorAll('.program-card .btn');
+            programButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    alert('Program details would open here in the full application.');
+                });
+            });
+            
+            // Kiosk options
+            const kioskOptions = document.querySelectorAll('.kiosk-option');
+            kioskOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const optionText = this.querySelector('h3').textContent;
+                    alert(`The ${optionText} functionality would open here in kiosk mode.`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
